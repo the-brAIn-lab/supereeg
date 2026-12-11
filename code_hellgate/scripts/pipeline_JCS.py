@@ -24,19 +24,16 @@ else:
 
 run = sh.Command('python')
 
-# This the file which compiles pipeline output stats and stores it in csv_file
-pipeline_output_py = "/mnt/beegfs/projects/jc158347/supereeg_jcs/test_code/result_output_analysis.py"
-
 ### Change code below to adjust analysis ######
 # default parameters for density kernal: {'n_neighbors' : 15, 'tau' : 0.05, 'sigma': 0.01, 'max':5}
 # default parameters for stationary kernal: {'rbf_width': 20}
 kernal = "stationary"
-apply_motif = ["False","True"]
-parms = [{'rbf_width': 5},{'rbf_width': 5}]
+apply_motif = ["True"]
+parms = [{'rbf_width': 5}]
 # This the file which compiles pipeline output stats and stores it in csv_file
-pipeline_output_py = "/mnt/beegfs/projects/jc158347/supereeg_jcs/test_code/result_output_analysis.py"
+pipeline_output_py = "/mnt/beegfs/projects/jc158347/supereeg_jcs/result_output_analysis.py"
 csv_file = "/mnt/beegfs/projects/jc158347/supereeg_jcs/pipeline_output_stats.csv"
-run_type = f"kernal-{kernal}_data-berk_task-rest"
+run_type = f"kernal-{kernal}_data-berk_task-speech"
 #############################################
 
 for i in range(len(parms)):
@@ -96,10 +93,10 @@ for i in range(len(parms)):
     #run_time = np.array([elapsed_time_recon])
     np.savez(supereeg_env+"/Total_Run_Time.npz",run_time)
 
-    #Compile pipeline stats
+    #Compile pipeline stats {apply_motif[i]}Motif"
     run_type = run_type+f"_{apply_motif[i]}Motif"
     run(pipeline_output_py,run_type,csv_file,supereeg_env,kernal)
-
+#"_motif"+apply_motif[i]
     new_name = supereeg_env + "_"+ kernal+"_"+str(parms[i])+"_motif"+apply_motif[i]
     os.rename(supereeg_env, new_name)
     os.mkdir(supereeg_env)

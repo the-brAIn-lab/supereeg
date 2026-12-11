@@ -27,4 +27,4 @@ conda activate supereeg_env
 
 # set the working directory *of the job* to the specified start directory
 
-python /mnt/beegfs/projects/jc158347/supereeg_jcs/scripts/recon/recon_job_submit.py stationary '''{'rbf_width': 20}'''
+python /mnt/beegfs/projects/jc158347/supereeg_jcs/scripts/recon/recon_job_submit.py stationary '''{'rbf_width': 5}''' True

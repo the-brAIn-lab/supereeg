@@ -133,17 +133,19 @@ if not os.path.exists(recon_outfile_within):
     if apply_motif:
         base_dir = "/mnt/beegfs/projects/brAIn_lab/datasets/eeg/Berezutskaya_data"
         corr_holder = "/mnt/beegfs/projects/brAIn_lab/datasets/eeg/Berezutskaya_data/fmri_corr_holder"
-        motif_matrix_paths = [corr_holder+"/motif_correlation.npy"]
+        motif_matrix_paths = []
         sub = file_name.split("_")[0]
         task= file_name.split("_")[1]+"_"+file_name.split("_")[2]
         file_dir = base_dir+"/"+ sub + f'/ses-mri3t/func/{sub}_ses-mri3t_{task}_bold.nii.gz'
+        if sub == "sub-09" and task == "task-film_run-2":
+            file_dir = base_dir+"/"+ sub + f'/ses-mri3t/func/{sub}_ses-mri3t_task-film_run-1_bold.nii.gz'  
         if Path(file_dir).is_file():
             if kernal == "stationary":
                 Model = se.Model(bo, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]))
             elif kernal == "density":
                 Model = se.Model(bo, kernal=kernal,density_parms=kernal_parms)
             correlation_matrix = _get_fmri_corr_matrix(Model.get_locs().to_numpy(),file_dir)
-            np.save(motif_matrix_paths[0],correlation_matrix)
+            motif_matrix_paths.append(correlation_matrix)
             if kernal == "stationary":
                 Model = se.Model(bo, locs=R_K_subj, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]),apply_motif=apply_motif,motif_matrix_paths=motif_matrix_paths)
             elif kernal == "density":

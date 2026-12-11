@@ -35,6 +35,7 @@ def electrode_search(fname, threshold=10):
 
 
 # each job command should be formatted as a string
+# ENSURE TO CHANGE BACK TO ORGINAL
 job_script = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'recon.py')
 
 freqnames = ['delta', 'theta', 'alpha', 'beta', 'lgamma', 'hgamma', 'broadband']
