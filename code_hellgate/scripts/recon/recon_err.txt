@@ -1,0 +1,9 @@
+/mnt/beegfs/hellgate/home/jc158347/.conda/envs/supereeg_env/lib/python3.13/site-packages/supereeg/helpers.py:30: FutureWarning: The import path 'nilearn.input_data' is deprecated in version 0.9. Importing from 'nilearn.input_data' will be possible at least until release 0.13.0. Please import from 'nilearn.maskers' instead.
+  from nilearn.input_data import NiftiMasker
+Traceback (most recent call last):
+  File "/mnt/beegfs/projects/jc158347/supereeg_jcs/scripts/recon/recon_job_submit.py", line 68, in <module>
+    job_commands = list(map(lambda x: x[0]+ " " +str(x[1][0])+ " " +str(x[1][1])+ " " +model + " " +kernal+" "+kernal_parms+" "+apply_motif, zip([job_script]* len(file_nums), file_nums)))
+  File "/mnt/beegfs/projects/jc158347/supereeg_jcs/scripts/recon/recon_job_submit.py", line 68, in <lambda>
+    job_commands = list(map(lambda x: x[0]+ " " +str(x[1][0])+ " " +str(x[1][1])+ " " +model + " " +kernal+" "+kernal_parms+" "+apply_motif, zip([job_script]* len(file_nums), file_nums)))
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "bool") to str
