@@ -1,4 +1,5 @@
 import supereeg as se
+from supereeg.helpers import _get_fmri_corr_matrix
 import numpy as np
 import sys
 import os
@@ -7,6 +8,7 @@ from config import config
 from bandbrain import BandBrain
 import json
 import ast
+from pathlib import Path
 
 fname_var = sys.argv[1]
 kernal = sys.argv[2]
@@ -107,19 +109,29 @@ if elec_count > 1:
     # turn it back into a vanilla Brain
     bo = se.Brain(bo)
 
-    motif_matrix_paths = []
+
     if apply_motif:
+        base_dir = "/mnt/beegfs/projects/brAIn_lab/datasets/eeg/Berezutskaya_data"
+        corr_holder = "/mnt/beegfs/projects/brAIn_lab/datasets/eeg/Berezutskaya_data/fullmats_corr_holder"
         sub = fname_var.split("/")[-1].split("_")[0]
-        task = fname_var.split("/")[-1].split("_")[1]
-        matrix_path = config["motif_matrix"]+f"/correlation_matrix_{sub}_{task}.npy"
-        if os.path.isfile(matrix_path):
-            motif_matrix_paths.append(matrix_path)
+        task = fname_var.split("/")[-1].split("_")[1] + "_" + fname_var.split("/")[-1].split("_")[2]
+        matrix_path = [corr_holder+f"/motif_correlation_{task}_{sub}.npy"]
+        file_dir = base_dir+"/"+ sub + f'/ses-mri3t/func/{sub}_ses-mri3t_{task}_bold.nii.gz'
+        if sub == "sub-09" and task == "task-film_run-2":
+            file_dir = base_dir+"/"+ sub + f'/ses-mri3t/func/{sub}_ses-mri3t_task-film_run-1_bold.nii.gz'  
+        if Path(file_dir).is_file():
             if kernal == "stationary":
-                mo = se.Model(bo, locs=R, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]),apply_motif=apply_motif,motif_matrix_paths=motif_matrix_paths)
+                mo = se.Model(bo, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]))
             elif kernal == "density":
-                mo = se.Model(bo, locs=R, kernal=kernal,density_parms=kernal_parms,apply_motif=apply_motif,motif_matrix_paths=motif_matrix_paths)
+                mo = se.Model(bo, kernal=kernal,density_parms=kernal_parms)
+            correlation_matrix = _get_fmri_corr_matrix(mo.get_locs().to_numpy(),file_dir)
+            np.save(matrix_path[0],correlation_matrix)
+            if kernal == "stationary":
+                mo = se.Model(bo, locs=R, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]),apply_motif=apply_motif,motif_matrix_paths=matrix_path)
+            elif kernal == "density":
+                mo = se.Model(bo, locs=R, kernal=kernal,density_parms=kernal_parms,apply_motif=apply_motif,motif_matrix_paths=matrix_path)
         else:
-            print(f"{sub}_{task} has no proper motif correlation matrix reverting back to default no motif model")
+            print(f"{sub}_{task} has no fmri data reverting back to default no motif model")
             if kernal == "stationary":
                 mo = se.Model(bo, locs=R, kernal=kernal,rbf_width=float(kernal_parms["rbf_width"]))
             elif kernal == "density":
