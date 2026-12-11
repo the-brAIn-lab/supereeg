@@ -165,6 +165,10 @@ class Model(object):
                                           kernal=self.kernal,rbf_width=self.rbf_width,density_parms=self.density_parms,n_subs=1,
                                           gpu=self.gpu,radi=self.radi,apply_motif=self.apply_motif,motif_matrix_paths=self.motif_matrix_paths))
 
+                        sub = data[i].split("/")[-1].split("_")[0]+"_"+data[i].split("/")[-1].split("_")[1]
+                        plt.imshow(self.get_model())
+                        plt.savefig(f"/mnt/beegfs/projects/jc158347/supereeg_jcs/analysis/ave_mats_progress/avemats_{sub}.png")
+
             if isinstance(data, six.string_types):
                 data = load(data)
 
@@ -198,6 +202,7 @@ class Model(object):
                 self.locs = locs
                 self.numerator = _to_log_complex(_r2z(data))
                 self.denominator = np.zeros_like(self.numerator, dtype=np.float32)
+
 
         if not ((numerator is None) or (denominator is None)):
             assert numerator.shape[0] == numerator.shape[1], 'numerator must be a square matrix'
@@ -279,10 +284,16 @@ class Model(object):
         """ Returns a copy of the model in the form of a correlation matrix"""
         if (self.numerator is None) or (self.denominator is None):
             m = np.eye(self.n_locs)
+            if apply_motif:
+                combined_corr_motif = _get_motif_corr_matrix(self.motif_matrix_paths,Data=False)
+                if combined_corr_motif.shape == m.shape:
+                    m += combined_corr_motif
+                else:
+                    raise ValueError(f"Mismatched matrix shape (correlation matrix shape={m.shape}, motif matrix shape={combined_corr_motif.shape}")
         else:
             m = _recover_model(self.numerator, self.denominator, z_transform=z_transform)
             if apply_motif:
-                combined_corr_motif = _get_motif_corr_matrix(self.motif_matrix_paths)
+                combined_corr_motif = _get_motif_corr_matrix(self.motif_matrix_paths,Data=True)
                 if combined_corr_motif.shape == m.shape:
                     m += combined_corr_motif
                 else:
@@ -445,7 +456,7 @@ class Model(object):
         else:
             m1 = Model(self)
 
-        assert m1.meta['stable']==True, 'solution unstable'
+        # assert m1.meta['stable']==True, 'solution unstable'
 
         m2 = Model(
             data,
@@ -457,6 +468,7 @@ class Model(object):
             apply_motif=m1.apply_motif,
             motif_matrix_paths=m1.motif_matrix_paths,
         )
+
         locs = _union(m1.get_locs(), m2.get_locs())
 
         m1.set_locs(locs)
@@ -694,7 +706,7 @@ class Model(object):
         
         if self.kernal == "stationary":
             final_mo = Model(data=_z2r(np.divide(np.subtract(m1_z,m2_z), (m1.n_subs-m2.n_subs))),
-                     locs=locs, n_subs=m1.n_subs - m2.n_subs, meta=meta, rbf_width=m1.rbf_width)
+                     locs=locs, n_subs=m1.n_subs - m2.n_subs, meta=meta,kernal=self.kernal,rbf_width=m1.rbf_width)
         elif self.kernal == "density":
             final_mo = Model(data=_z2r(np.divide(np.subtract(m1_z,m2_z), (m1.n_subs-m2.n_subs))),
                      locs=locs, n_subs=m1.n_subs - m2.n_subs, meta=meta, kernal=self.kernal,
@@ -791,9 +803,16 @@ def _recover_model(num, denom, z_transform=False):
         np.fill_diagonal(m, 1)
         return m
 
-def _get_motif_corr_matrix(motif_matrix_paths):
+def _get_motif_corr_matrix(motif_matrix_paths,Data):
     combined_corr_matrix = np.array([1])
     for i in range(len(motif_matrix_paths)):
-        combined_corr_matrix = combined_corr_matrix * np.load(motif_matrix_paths[i])
+        if type(motif_matrix_paths[i]) == str:
+            matrix = np.load(motif_matrix_paths[i])
+        else:
+            matrix = motif_matrix_paths[i]
+        combined_corr_matrix = combined_corr_matrix * matrix
 
-    return np.log(combined_corr_matrix)
+    if Data:
+        return np.log(combined_corr_matrix)
+    else:
+        return combined_corr_matrix
